@@ -1,0 +1,4 @@
+node_modules/
+ios/App/Pods/
+*.p8
+.DS_Store

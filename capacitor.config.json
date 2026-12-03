@@ -1,0 +1,6 @@
+{
+  "appId": "jp.teraitadashi.dagashiya10yen",
+  "appName": "10円弾き駄菓子屋",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#181310" }
+}
