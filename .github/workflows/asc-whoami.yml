@@ -1,0 +1,15 @@
+name: asc-whoami
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/asc/whoami.json", ".github/asc/whoami_check.js", ".github/workflows/asc-whoami.yml"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/asc/whoami_check.js
