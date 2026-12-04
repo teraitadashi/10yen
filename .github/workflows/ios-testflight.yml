@@ -35,8 +35,9 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -allowProvisioningUpdates -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KID.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
-            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION=${{ github.run_number }} archive
-      - name: Upload to App Store Connect (TestFlight) when build.json says upload=true
+            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+      - name: Export (signed) and upload to App Store Connect when build.json says upload=true
         if: ${{ success() }}
         working-directory: ios/App
         env:
@@ -44,19 +45,20 @@ jobs:
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if ! grep -q '"upload": *true' "$GITHUB_WORKSPACE/.github/asc/build.json"; then
-            echo "upload=false: archive only (validation)"; exit 0
-          fi
+          if grep -q '"upload": *true' "$GITHUB_WORKSPACE/.github/asc/build.json"; then DEST=upload; else DEST=export; fi
+          echo "destination=$DEST"
           cat > "$RUNNER_TEMP/export.plist" <<PL
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
           <key>method</key><string>app-store-connect</string>
           <key>teamID</key><string>$TEAM</string>
-          <key>destination</key><string>upload</string>
+          <key>destination</key><string>$DEST</string>
           <key>signingStyle</key><string>automatic</string>
+          <key>uploadSymbols</key><true/>
           </dict></plist>
           PL
-          WS=App.xcworkspace; SRC=(-project App.xcodeproj); [ -d "$WS" ] && SRC=(-workspace "$WS")
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
             -allowProvisioningUpdates -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KID.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+          ls -la "$RUNNER_TEMP/export" || true
