@@ -31,7 +31,7 @@ async function call(method, url, body) {
   console.log("build: " + build.id + " version=" + build.attributes.version + " state=" + (build.attributes.processingState || "-"));
 
   // 2) 内部テストグループ
-  const gq = await call("GET", "/v1/apps/" + APP + "/betaGroups?filter[name]=" + encodeURIComponent(GROUP_NAME) + "&limit=10");
+  const gq = await call("GET", "/v1/apps/" + APP + "/betaGroups?limit=200");
   let group = (gq.data || []).find((g) => g.attributes.name === GROUP_NAME);
   if (!group) {
     const c = await call("POST", "/v1/betaGroups", {
