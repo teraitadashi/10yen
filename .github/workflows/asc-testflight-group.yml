@@ -1,0 +1,17 @@
+name: asc-testflight-group
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/asc/tf.json", ".github/asc/testflight.js", ".github/workflows/asc-testflight-group.yml"]
+  workflow_dispatch:
+jobs:
+  group:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create internal TestFlight group, add build 1.0(7), add tester
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/asc/testflight.js
