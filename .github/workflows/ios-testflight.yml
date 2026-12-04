@@ -6,11 +6,16 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
+      - name: Select Xcode 26 (iOS 26 SDK required for App Store uploads)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          echo "xcode=$X"; test -n "$X" && sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
       - name: Install web deps and sync iOS
         run: npm ci && npm run css && npx cap update ios && npx cap sync ios
       - name: Install CocoaPods dependencies
