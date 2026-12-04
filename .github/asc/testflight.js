@@ -65,8 +65,15 @@ async function call(method, url, body) {
     console.log("tester " + t.id + " -> HTTP " + r.status);
   }
   if (!assigned) {
-    console.log("tester: none could be assigned to the internal group");
-    process.exit(1);
+    const c = await fetch(API + "/v1/betaTesters", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" },
+      body: JSON.stringify({ data: { type: "betaTesters", attributes: { email: TESTER.email, firstName: TESTER.firstName, lastName: TESTER.lastName }, relationships: { betaGroups: { data: [{ type: "betaGroups", id: group.id }] } } } }),
+    });
+    const t = await c.text();
+    console.log("create tester -> HTTP " + c.status + " " + t.slice(0, 600));
+    if (c.status >= 300) { console.log("tester: none could be assigned to the internal group"); process.exit(1); }
+    console.log("tester: created and assigned");
   }
   console.log("DONE");
 })();
