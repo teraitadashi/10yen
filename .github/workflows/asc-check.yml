@@ -1,0 +1,36 @@
+name: asc-check
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/workflows/asc-check.yml"]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check App Store Connect API key (read-only)
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          node -e '
+          const crypto = require("crypto");
+          const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+          const now = Math.floor(Date.now() / 1000);
+          const head = b64({ alg: "ES256", kid: process.env.KID, typ: "JWT" });
+          const body = b64({ iss: process.env.ISS, iat: now, exp: now + 900, aud: "appstoreconnect-v1" });
+          const sig = crypto.sign("sha256", Buffer.from(head + "." + body), { key: process.env.P8, dsaEncoding: "ieee-p1363" }).toString("base64url");
+          const token = head + "." + body + "." + sig;
+          fetch("https://api.appstoreconnect.apple.com/v1/apps?limit=10", { headers: { Authorization: "Bearer " + token } })
+            .then(async r => {
+              const j = await r.json().catch(() => ({}));
+              console.log("HTTP " + r.status);
+              if (r.status !== 200) { console.log(JSON.stringify(j.errors || j).slice(0, 800)); process.exit(1); }
+              console.log("apps: " + (j.data || []).length);
+              (j.data || []).forEach(a => console.log("- " + a.attributes.name + " / " + a.attributes.bundleId));
+            })
+            .catch(e => { console.log("request failed: " + e.message); process.exit(1); });
+          '
+          echo "secrets present: team=${#TEAM} issuer=${#ISS} keyid=${#KID} p8=${#P8}"
