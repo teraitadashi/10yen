@@ -34,38 +34,16 @@
     };
   }
 
-  // ---- アプリ内課金（消耗型：1000円分）----
-  var storeReady = false, pendingResolve = null;
-  function initStore() {
-    var CdvPurchase = window.CdvPurchase;
-    if (!CdvPurchase || storeReady) return;
-    var store = CdvPurchase.store;
-    var plat = CdvPurchase.Platform.APPLE_APPSTORE;
-    store.register([{ id: PRODUCT_ID, type: CdvPurchase.ProductType.CONSUMABLE, platform: plat }]);
-    store.when().approved(function (t) { t.finish(); })
-      .finished(function () { if (pendingResolve) { var r = pendingResolve; pendingResolve = null; r(true); } });
-    store.error(function () { if (pendingResolve) { var r = pendingResolve; pendingResolve = null; r(false); } });
-    store.initialize([plat]).then(function () { storeReady = true; });
-  }
-  document.addEventListener('deviceready', initStore, false);
-  setTimeout(initStore, 1500);
-
+  // ---- アプリ内課金（消耗型：1000円分）: @capgo/native-purchases（Capacitor対応・StoreKit 2）----
+  var NP = P.NativePurchases;
   window.__purchaseYen = function () {
-    return new Promise(function (resolve) {
-      var CdvPurchase = window.CdvPurchase;
-      if (!CdvPurchase) return resolve(false);
-      var store = CdvPurchase.store;
-      var p = store.get(PRODUCT_ID, CdvPurchase.Platform.APPLE_APPSTORE);
-      var offer = p && p.getOffer();
-      if (!offer) return resolve(false);
-      pendingResolve = resolve;
-      offer.order().then(function (err) {
-        if (err) { pendingResolve = null; resolve(false); }
-      });
-    });
+    if (!NP) return Promise.resolve(false);
+    return NP.purchaseProduct({ productIdentifier: PRODUCT_ID, productType: 'inapp', quantity: 1 })
+      .then(function (t) { return !!(t && (t.transactionId || t.transactionId === '')); })
+      .catch(function () { return false; }); // キャンセル・失敗は false（所持金は増やさない）
   };
   window.__restorePurchases = function () {
-    var CdvPurchase = window.CdvPurchase;
-    return CdvPurchase ? CdvPurchase.store.restorePurchases().then(function () { return 0; }) : Promise.resolve(0);
+    if (!NP) return Promise.resolve(0);
+    return NP.restorePurchases().then(function () { return 0; }).catch(function () { return 0; });
   };
 })();

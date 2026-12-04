@@ -6,13 +6,13 @@
     "css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o www/app.css --minify"
   },
   "dependencies": {
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/ios": "^7.0.0",
-    "@capacitor-community/admob": "^7.0.0",
-    "cordova-plugin-purchase": "^13.12.0"
+    "@capacitor-community/admob": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capgo/native-purchases": "^9.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0",
+    "@capacitor/cli": "^9.0.0",
     "tailwindcss": "^3.4.17"
   }
 }
