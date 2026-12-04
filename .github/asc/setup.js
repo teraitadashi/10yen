@@ -5,7 +5,7 @@ const path = require("path");
 
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "setup.json"), "utf8"));
 const BUNDLE_ID = "jp.teraitadashi.dagashiya10yen";
-const NAME = "10円弾き駄菓子屋";
+const NAME = "Dagashiya10yen"; // バンドルIDの内部名は英数字のみ（ストアの表示名は App Store Connect のアプリ側で設定）
 const API = "https://api.appstoreconnect.apple.com";
 
 function token() {
