@@ -52,20 +52,21 @@ async function call(method, url, body) {
   console.log("build added to group");
 
   // 4) 本人をテスターに追加（既存のテスターを探し、なければ作成）
-  const tq = await call("GET", "/v1/betaTesters?filter[email]=" + encodeURIComponent(TESTER.email) + "&limit=5");
-  let tester = (tq.data || [])[0];
-  if (!tester) {
-    const c = await call("POST", "/v1/betaTesters", {
-      data: {
-        type: "betaTesters",
-        attributes: { email: TESTER.email, firstName: TESTER.firstName, lastName: TESTER.lastName },
-        relationships: { betaGroups: { data: [{ type: "betaGroups", id: group.id }] }, apps: { data: [{ type: "apps", id: APP }] } },
-      },
+  const tq = await call("GET", "/v1/betaTesters?filter[email]=" + encodeURIComponent(TESTER.email) + "&limit=50");
+  const candidates = tq.data || [];
+  let assigned = false;
+  for (const t of candidates) {
+    const r = await fetch(API + "/v1/betaGroups/" + group.id + "/relationships/betaTesters", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [{ type: "betaTesters", id: t.id }] }),
     });
-    console.log("tester: created " + c.data.id);
-  } else {
-    await call("POST", "/v1/betaGroups/" + group.id + "/relationships/betaTesters", { data: [{ type: "betaTesters", id: tester.id }] });
-    console.log("tester: added existing " + tester.id);
+    if (r.status === 204 || r.status === 200) { console.log("tester: assigned " + t.id); assigned = true; break; }
+    console.log("tester " + t.id + " -> HTTP " + r.status);
+  }
+  if (!assigned) {
+    console.log("tester: none could be assigned to the internal group");
+    process.exit(1);
   }
   console.log("DONE");
 })();
