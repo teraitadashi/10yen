@@ -1,0 +1,15 @@
+name: asc-build-status
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/asc/build_status.json", ".github/asc/build_status.js", ".github/workflows/asc-build-status.yml"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/asc/build_status.js
