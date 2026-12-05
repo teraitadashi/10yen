@@ -317,7 +317,7 @@
         vibrate: function (p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} },
         // 全画面広告を表示し、最後まで見られたら true を返す
         showFullscreenAd: function () {
-          if (isNative && plugins.AdMob && window.__ADMOB_READY) {
+          if (isNative && window.__showRewardedOrInterstitial) {
             return window.__showRewardedOrInterstitial();
           }
           if (isNative) return Promise.resolve(false);
@@ -2254,7 +2254,8 @@
           playSound('insert');
           showToast('📺 広告ありがとう！' + AD_REWARD_YEN + '円追加！', 'border-emerald-400');
         } else {
-          showToast('広告を表示できませんでした。時間をおいてもう一度お試しください', 'border-rose-500');
+          var why = window.__lastAdError ? '（' + String(window.__lastAdError).slice(0, 60) + '）' : '';
+          showToast('広告を表示できませんでした' + why, 'border-rose-500');
         }
       }).catch(function () {
         busyMoney = false;
