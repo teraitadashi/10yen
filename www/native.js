@@ -39,7 +39,8 @@
             handles.forEach(function (h) { try { h.remove(); } catch (e) {} });
             resolve(v);
           }
-          function on(ev, fn) { return AdMob.addListener(ev, fn).then(function (h) { handles.push(h); }); }
+          // v9 は addListener がハンドルを同期で返す（旧版は Promise）。両方に対応する
+          function on(ev, fn) { return Promise.resolve(AdMob.addListener(ev, fn)).then(function (h) { handles.push(h); }); }
           Promise.all([
             on('onRewardedVideoAdReward', function () { rewarded = true; }),
             on('onRewardedVideoAdDismissed', function () { finish(rewarded, ''); }),

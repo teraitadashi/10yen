@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const API = "https://api.appstoreconnect.apple.com";
 const APP = "6843137369";
 const GROUP_ID = "e6fa9003-54c9-4bc6-a8c0-bb8fb693d51d";
-const BUILD_VERSION = "8";
+const BUILD_VERSION = "9";
 function token() {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const now = Math.floor(Date.now() / 1000);
