@@ -63,6 +63,7 @@ async function step(name, fn) {
   }
   if (!ver) { console.log("STOP: no version"); return; }
   console.log("version id=" + ver.id + " state=" + ver.attributes.appStoreState);
+  await step("copyright set", () => req("PATCH", "/v1/appStoreVersions/" + ver.id, { data: { type: "appStoreVersions", id: ver.id, attributes: { copyright: "2026 Tadashi Terai" } } }).then(() => ""));
 
   // 3) 日本語の説明文・キーワード・サポートURL
   let vloc = await step("vloc list", async () => ((await req("GET", "/v1/appStoreVersions/" + ver.id + "/appStoreVersionLocalizations")).data || []).find((l) => l.attributes.locale === "ja"));
@@ -122,5 +123,7 @@ async function step(name, fn) {
       }
     }
   }
+  const shotLoc = vloc ? await step("shots check", async () => (await req("GET", "/v1/appStoreVersionLocalizations/" + vloc.id + "/appScreenshotSets")).data) : null;
+  if (shotLoc) for (const st of shotLoc) { const n = await step("shot count " + st.attributes.screenshotDisplayType, async () => (await req("GET", "/v1/appScreenshotSets/" + st.id + "/appScreenshots")).data.map((x) => x.attributes.assetDeliveryState && x.attributes.assetDeliveryState.state).join(",")); }
   console.log("DONE");
 })();
