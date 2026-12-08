@@ -1,0 +1,15 @@
+name: asc-submit-prep
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/asc/submit_prep.json", ".github/asc/submit_prep.js", ".github/workflows/asc-submit-prep.yml"]
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/asc/submit_prep.js
