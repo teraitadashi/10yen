@@ -50,7 +50,7 @@ async function step(name, fn) {
     }
     const age = await step("ageRating get", async () => (await req("GET", "/v1/appInfos/" + appInfo.id + "/ageRatingDeclaration")).data);
     if (age) {
-      const none = { alcoholTobaccoOrDrugUseOrReferences: "NONE", contests: "NONE", gamblingSimulated: "NONE", gunsOrOtherWeapons: "NONE", horrorOrFearThemes: "NONE", matureOrSuggestiveThemes: "NONE", medicalOrTreatmentInformation: "NONE", profanityOrCrudeHumor: "NONE", sexualContentGraphicAndNudity: "NONE", sexualContentOrNudity: "NONE", violenceCartoonOrFantasy: "NONE", violenceRealistic: "NONE", violenceRealisticProlongedGraphicOrSadistic: "NONE", gambling: false, unrestrictedWebAccess: false, lootBox: false, messagingAndChat: false, userGeneratedContent: false, advertising: true, healthOrWellnessTopics: false, parentalControls: false, ageAssurance: false };
+      const none = { alcoholTobaccoOrDrugUseOrReferences: "NONE", contests: "NONE", gamblingSimulated: "NONE", gunsOrOtherWeapons: "NONE", horrorOrFearThemes: "NONE", matureOrSuggestiveThemes: "NONE", medicalOrTreatmentInformation: "NONE", profanityOrCrudeHumor: "NONE", sexualContentGraphicAndNudity: "NONE", sexualContentOrNudity: "NONE", violenceCartoonOrFantasy: "NONE", violenceRealistic: "NONE", violenceRealisticProlongedGraphicOrSadistic: "NONE", gambling: false, unrestrictedWebAccess: false, lootBox: false, messagingAndChat: false, userGeneratedContent: false, advertising: true, healthOrWellnessTopics: false, parentalControls: false, ageAssurance: false, socialMedia: false };
       await step("ageRating 4+", () => req("PATCH", "/v1/ageRatingDeclarations/" + age.id, { data: { type: "ageRatingDeclarations", id: age.id, attributes: none } }).then(() => ""));
     }
   }
@@ -79,7 +79,9 @@ async function step(name, fn) {
   // 5) 審査用の連絡先
   const rd = await step("review detail find", async () => (await req("GET", "/v1/appStoreVersions/" + ver.id + "/appStoreReviewDetail")).data);
   const rattrs = { contactFirstName: "Tadashi", contactLastName: "Terai", contactEmail: "teraitadashi@gmail.com", contactPhone: process.env.REVIEW_PHONE || "", demoAccountRequired: false, notes: "ゲーム内の所持金は端末に保存されます。アカウントやログインは不要です。" };
-  if (rd && rd.id) {
+  if (!process.env.REVIEW_PHONE) {
+    console.log("review contact: skipped (phone is entered in App Store Connect)");
+  } else if (rd && rd.id) {
     await step("review detail update", () => req("PATCH", "/v1/appStoreReviewDetails/" + rd.id, { data: { type: "appStoreReviewDetails", id: rd.id, attributes: rattrs } }).then(() => ""));
   } else {
     await step("review detail create", () => req("POST", "/v1/appStoreReviewDetails", { data: { type: "appStoreReviewDetails", attributes: rattrs, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: ver.id } } } } }).then(() => ""));
@@ -99,8 +101,9 @@ async function step(name, fn) {
 
   // 7) スクリーンショット（iPhone 6.7/6.9 = 1290x2796）
   if (vloc) {
-    const set = await step("screenshot set", async () => (await req("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: "APP_IPHONE_67" }, relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: vloc.id } } } } })).data);
-    if (set) {
+    const have = await step("screenshot sets list", async () => ((await req("GET", "/v1/appStoreVersionLocalizations/" + vloc.id + "/appScreenshotSets")).data || []).find((x) => x.attributes.screenshotDisplayType === "APP_IPHONE_67"));
+    const set = have || await step("screenshot set", async () => (await req("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: "APP_IPHONE_67" }, relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: vloc.id } } } } })).data);
+    if (set && !have) {
       const dir = path.join(__dirname, "screens");
       for (const f of ["01_game.png", "02_howto.png", "03_empty.png"]) {
         await step("shot " + f, async () => {
