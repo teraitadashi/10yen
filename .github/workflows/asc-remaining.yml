@@ -1,0 +1,15 @@
+name: asc-remaining
+on:
+  push:
+    branches: [claude/app-monetization-features-9hw0er]
+    paths: [".github/asc/remaining.json", ".github/asc/remaining.js", ".github/workflows/asc-remaining.yml"]
+jobs:
+  remaining:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: node .github/asc/remaining.js
