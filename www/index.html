@@ -390,6 +390,7 @@
       windmillAngle: 0,
       tulipStates: [true, true, true, true],
       tulipBounce: [0, 0, 0, 0],
+      tulipOpenAt: [0, 0, 0, 0],
       particles: [],
       floatingTexts: [],
       bannerTimeout: null
@@ -832,10 +833,10 @@
           { id: 2, side: 'right', x: 332, y: 520, bx: 494, by: 485, vx: -6.2, vy: -13.2, range: 56, label: '右レバー' }
         ],
         tulips: [
-          { id: 0, x: 145, y: 242, r: 17, label: 'チューリップ1', tickets: 2 },
-          { id: 1, x: 205, y: 242, r: 17, label: 'チューリップ2', tickets: 2 },
-          { id: 2, x: 265, y: 242, r: 17, label: 'チューリップ3', tickets: 2 },
-          { id: 3, x: 325, y: 242, r: 17, label: 'チューリップ4', tickets: 2 }
+          { id: 0, x: 145, y: 242, r: 14, label: 'チューリップ1', tickets: 2 },
+          { id: 1, x: 205, y: 242, r: 14, label: 'チューリップ2', tickets: 2 },
+          { id: 2, x: 265, y: 242, r: 14, label: 'チューリップ3', tickets: 2 },
+          { id: 3, x: 325, y: 242, r: 14, label: 'チューリップ4', tickets: 2 }
         ],
         holes: [
           { x: 78,  y: 345, r: 17, label: 'はずれ' },
@@ -856,7 +857,7 @@
           { x: 145, y: 168 }, { x: 205, y: 160 }, { x: 265, y: 160 }, { x: 325, y: 168 },
           { x: 175, y: 198 }, { x: 235, y: 198 }, { x: 295, y: 198 },
           { x: 125, y: 280 }, { x: 180, y: 272 }, { x: 235, y: 280 }, { x: 290, y: 272 }, { x: 345, y: 280 },
-          { x: 175, y: 445 }, { x: 295, y: 445 }
+          { x: 150, y: 352 }, { x: 320, y: 352 }
         ]
       },
 
@@ -1011,6 +1012,7 @@
 
       if (state.machineId === 'pinponpan') {
         state.tulipStates = [false, false, false, false];
+        state.tulipOpenAt = [0, 0, 0, 0];
       }
       return true;
     }
@@ -1388,13 +1390,19 @@
       state.lever.activeLeverIndex = findNearestLeverIndex();
 
       // Check Moving Tulips (PinPonPan)
+      // 開いたチューリップは 2.0 秒で閉じる。開いた直後 0.6 秒は同じチューリップで入賞しない
+      // （跳ね返る球が次のフレームで即入賞してしまうのを防ぐ）。
       if (m.tulips) {
         for (let tIdx = 0; tIdx < m.tulips.length; tIdx++) {
           const tl = m.tulips[tIdx];
+          if (state.tulipStates[tIdx] && state.time - state.tulipOpenAt[tIdx] > 2.0) {
+            state.tulipStates[tIdx] = false;
+          }
           const isOpen = state.tulipStates[tIdx];
-          const catchRadius = isOpen ? tl.r + 4 : tl.r - 3;
+          const catchRadius = isOpen ? tl.r + 1 : tl.r - 3;
           const d = Math.hypot(c.x - tl.x, c.y - tl.y);
           if (d < catchRadius) {
+            if (isOpen && state.time - state.tulipOpenAt[tIdx] < 0.6) continue;
             state.tulipBounce[tIdx] = 1.0;
             playSound('tulip');
             vibrate(30);
@@ -1403,6 +1411,7 @@
               return;
             } else {
               state.tulipStates[tIdx] = true;
+              state.tulipOpenAt[tIdx] = state.time;
               c.vy = -5.5;
               c.vx = (Math.random() - 0.5) * 4.5;
               addFloatingText(tl.x, tl.y - 18, '🌷チューリップ開放！', '#a3e635');
