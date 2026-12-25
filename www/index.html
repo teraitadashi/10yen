@@ -686,6 +686,17 @@
       };
     }
 
+    const WINDMILL_SPIN = 0.04;
+    // 打ち上げ台の天井。滑らかな曲線なので球が勢いを保って滑り、強さがそのまま飛距離になる
+    function buildDomeRails() {
+      const cx = 262, cy = 275, ax = 205, ay = 205, n = 28, rails = [];
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n;
+        rails.push({ x1: cx + ax * Math.cos(a), y1: cy - ay * Math.sin(a), x2: cx + ax * Math.cos(b), y2: cy - ay * Math.sin(b), thickness: 10 });
+      }
+      return rails;
+    }
+
     const _shinkansenLayout = buildRelayLayout(
       140, 82, 6, ['①東京', '②名古屋', '③京都', '④新大阪', '⑤姫路', '⑥広島'],
       true, false, 2, '博多ゴール',
@@ -765,13 +776,11 @@
         railStroke: '#475569',
         spawn: { x: 440, y: 540, vx: 0, vy: 0, startPocket: 0 },
         hasLaunchChute: true,
+        launchBase: 14.3, launchGain: 4.5, maxSpeed: 24,
         rails: [
-          { x1: 414, y1: 175, x2: 414, y2: 585, thickness: 8 },
+          { x1: 414, y1: 240, x2: 414, y2: 585, thickness: 8 },
           { x1: 414, y1: 582, x2: 468, y2: 582, thickness: 10, isCradle: true },
-          { x1: 466, y1: 155, x2: 422, y2: 88,  thickness: 10 },
-          { x1: 422, y1: 88,  x2: 255, y2: 68,  thickness: 10 },
-          { x1: 255, y1: 68,  x2: 96,  y2: 92,  thickness: 10 },
-          { x1: 96,  y1: 92,  x2: 58,  y2: 158, thickness: 10 },
+          ...buildDomeRails(),
           { x1: 56,  y1: 470, x2: 136, y2: 542, thickness: 11, rivets: true },
           { x1: 136, y1: 542, x2: 164, y2: 516, thickness: 11, isCradle: true },
           { x1: 412, y1: 470, x2: 332, y2: 542, thickness: 11, rivets: true },
@@ -779,30 +788,29 @@
         ],
         levers: [
           { id: 0, side: 'right', isLauncher: true, x: 440, y: 560, bx: 494, by: 565, vx: -6.5, vy: -16.5, range: 52, label: '①打上げ' },
-          { id: 1, side: 'left',  x: 136, y: 520, bx: 26,  by: 535, vx: 6.2,  vy: -13.2, range: 56, label: '左フリッパー' },
-          { id: 2, side: 'right', x: 332, y: 520, bx: 494, by: 485, vx: -6.2, vy: -13.2, range: 56, label: '右フリッパー' }
+          { id: 1, side: 'left',  x: 136, y: 520, bx: 26,  by: 535, vx: 5.53, vy: -13.48, flickBase: 0.519, range: 56, label: '左フリッパー' },
+          { id: 2, side: 'right', x: 332, y: 520, bx: 494, by: 485, vx: -5.53, vy: -13.48, flickBase: 0.519, range: 56, label: '右フリッパー' }
         ],
         holes: [
-          { x: 234, y: 608, r: 31, label: 'アウト' },
-          { x: 78,  y: 345, r: 17, label: 'OUT' },
-          { x: 390, y: 345, r: 17, label: 'OUT' },
-          { x: 234, y: 330, r: 16, label: 'OUT' }
+          { x: 86, y: 347, r: 17, label: 'OUT' },
+          { x: 386, y: 336, r: 17, label: 'OUT' },
+          { x: 261, y: 291, r: 16, label: 'OUT' },
+          { x: 234, y: 608, r: 31, label: 'アウト' }
         ],
         goals: [
-          { x: 325, y: 275, r: 15, catchR: 15.5, label: '①あたり', tickets: 2 },
-          { x: 145, y: 275, r: 15, catchR: 15.5, label: '②あたり', tickets: 2 },
-          { x: 234, y: 410, r: 15, catchR: 16, label: '③あたり', tickets: 3 }
+          { x: 322, y: 281, r: 14, catchR: 14.1, label: '①あたり', tickets: 2 },
+          { x: 159, y: 222, r: 14, catchR: 11.8, label: '②あたり', tickets: 2 },
+          { x: 267, y: 427, r: 14, catchR: 14.1, label: '③あたり', tickets: 3 }
         ],
-        windmill: { x: 325, y: 192, r: 32 },
+        windmill: { x: 307, y: 192, r: 28 },
         stations: [
-          { name: 'JETS #41', x: 225, y: 175 },
-          { name: 'NCAA', x: 365, y: 345 }
+          { name: 'JETS #41', x: 200, y: 108 },
+          { name: 'NCAA', x: 350, y: 440 }
         ],
         nails: [
-          { x: 145, y: 150 }, { x: 205, y: 140 }, { x: 265, y: 145 },
-          { x: 185, y: 225 }, { x: 280, y: 225 },
-          { x: 155, y: 365 }, { x: 315, y: 365 },
-          { x: 190, y: 455 }, { x: 278, y: 455 }
+          { x: 216, y: 142 }, { x: 177, y: 190 }, { x: 235, y: 184 }, { x: 189, y: 360 },
+          { x: 283, y: 343 }, { x: 139, y: 358 }, { x: 108, y: 403 }, { x: 311, y: 387 },
+          { x: 178, y: 294 }
         ]
       },
 
@@ -819,13 +827,11 @@
         railStroke: '#475569',
         spawn: { x: 440, y: 540, vx: 0, vy: 0, startPocket: 0 },
         hasLaunchChute: true,
+        launchBase: 14.3, launchGain: 4.5, maxSpeed: 24,
         rails: [
-          { x1: 414, y1: 175, x2: 414, y2: 585, thickness: 8 },
+          { x1: 414, y1: 240, x2: 414, y2: 585, thickness: 8 },
           { x1: 414, y1: 582, x2: 468, y2: 582, thickness: 10, isCradle: true },
-          { x1: 466, y1: 155, x2: 420, y2: 88,  thickness: 10 },
-          { x1: 420, y1: 88,  x2: 255, y2: 68,  thickness: 10 },
-          { x1: 255, y1: 68,  x2: 96,  y2: 92,  thickness: 10 },
-          { x1: 96,  y1: 92,  x2: 58,  y2: 165, thickness: 10 },
+          ...buildDomeRails(),
           { x1: 56,  y1: 470, x2: 136, y2: 542, thickness: 11, rivets: true },
           { x1: 136, y1: 542, x2: 164, y2: 516, thickness: 11, isCradle: true },
           { x1: 412, y1: 470, x2: 332, y2: 542, thickness: 11, rivets: true },
@@ -833,38 +839,36 @@
         ],
         levers: [
           { id: 0, side: 'right', isLauncher: true, x: 440, y: 560, bx: 494, by: 565, vx: -6.5, vy: -16.5, range: 52, label: '①打上げ' },
-          { id: 1, side: 'left',  x: 136, y: 520, bx: 26,  by: 535, vx: 6.2,  vy: -13.2, range: 56, label: '左レバー' },
-          { id: 2, side: 'right', x: 332, y: 520, bx: 494, by: 485, vx: -6.2, vy: -13.2, range: 56, label: '右レバー' }
+          { id: 1, side: 'left',  x: 136, y: 520, bx: 26,  by: 535, vx: 5.84, vy: -17.00, flickBase: 0.250, range: 56, label: '左レバー' },
+          { id: 2, side: 'right', x: 332, y: 520, bx: 494, by: 485, vx: -5.84, vy: -17.00, flickBase: 0.250, range: 56, label: '右レバー' }
         ],
         tulips: [
-          { id: 0, x: 145, y: 242, r: 14, label: 'チューリップ1', tickets: 2 },
-          { id: 1, x: 205, y: 242, r: 14, label: 'チューリップ2', tickets: 2 },
-          { id: 2, x: 265, y: 242, r: 14, label: 'チューリップ3', tickets: 2 },
-          { id: 3, x: 325, y: 242, r: 14, label: 'チューリップ4', tickets: 2 }
+          { id: 0, x: 145, y: 246, r: 14, label: 'チューリップ1', tickets: 2 },
+          { id: 1, x: 205, y: 246, r: 14, label: 'チューリップ2', tickets: 2 },
+          { id: 2, x: 265, y: 246, r: 14, label: 'チューリップ3', tickets: 2 },
+          { id: 3, x: 325, y: 246, r: 14, label: 'チューリップ4', tickets: 2 }
         ],
         holes: [
-          { x: 78,  y: 345, r: 17, label: 'はずれ' },
-          { x: 390, y: 345, r: 17, label: 'はずれ' },
-          { x: 234, y: 328, r: 16, label: 'はずれ' },
-          { x: 96,  y: 470, r: 17, label: 'はずれ' },
-          { x: 372, y: 470, r: 17, label: 'はずれ' },
+          { x: 86, y: 336, r: 17, label: 'はずれ' },
+          { x: 373, y: 315, r: 17, label: 'はずれ' },
+          { x: 246, y: 335, r: 16, label: 'はずれ' },
+          { x: 97, y: 455, r: 17, label: 'はずれ' },
+          { x: 354, y: 476, r: 17, label: 'はずれ' },
           { x: 234, y: 608, r: 31, label: 'OUT' }
         ],
         goals: [
-          { x: 135, y: 390, r: 13, catchR: 12, label: '3倍あたり', tickets: 3 },
-          { x: 335, y: 390, r: 13, catchR: 12, label: '3倍あたり', tickets: 3 },
-          { x: 234, y: 415, r: 13, catchR: 12, label: '中央あたり', tickets: 2 }
+          { x: 141, y: 410, r: 14, catchR: 11.3, label: '3倍あたり', tickets: 3 },
+          { x: 363, y: 407, r: 14, catchR: 11.8, label: '3倍あたり', tickets: 3 },
+          { x: 244, y: 436, r: 14, catchR: 11.0, label: '中央あたり', tickets: 2 }
         ],
         stations: [
           { name: 'ピンポンパン', x: 235, y: 112 },
           { name: '動くチューリップ', x: 235, y: 298 }
         ],
         nails: [
-          { x: 145, y: 168 }, { x: 205, y: 160 }, { x: 265, y: 160 }, { x: 325, y: 168 },
-          { x: 175, y: 198 }, { x: 235, y: 198 }, { x: 295, y: 198 },
-          { x: 125, y: 280 }, { x: 180, y: 272 }, { x: 235, y: 280 }, { x: 290, y: 272 }, { x: 345, y: 280 },
-          { x: 150, y: 352 }, { x: 320, y: 352 },
-          { x: 165, y: 395 }, { x: 305, y: 395 }
+          { x: 228, y: 156 }, { x: 300, y: 157 }, { x: 294, y: 205 }, { x: 344, y: 289 },
+          { x: 168, y: 362 }, { x: 281, y: 346 }, { x: 362, y: 164 }, { x: 87, y: 380 },
+          { x: 137, y: 287 }
         ]
       },
 
@@ -1062,7 +1066,8 @@
 
     function computeFlickVelocity(lv, pullAmount) {
       const skin = getActiveSkin();
-      const effectivePull = 0.08 + 0.84 * pullAmount;
+      const base = lv.flickBase || 0.08; // 打ち上げ台のフリッパーは弱くても少し飛ぶ
+      const effectivePull = base + (0.92 - base) * pullAmount;
       const powerScale = effectivePull * state.springPowerMult * skin.bounceMult;
       return {
         vx: lv.vx * powerScale,
@@ -1119,7 +1124,7 @@
         c.stuckFrames = 0;
 
         if (targetLv.isLauncher) {
-          const launchSpeed = (11.8 + pullAmount * 6.8) * state.springPowerMult;
+          const launchSpeed = (m.launchBase + pullAmount * m.launchGain) * state.springPowerMult;
           c.x = 440;
           c.y = 540;
           c.vx = -0.5;
@@ -1173,9 +1178,10 @@
         simCoin.vy += gravity;
 
         const spd = Math.hypot(simCoin.vx, simCoin.vy);
-        if (spd > 17.5) {
-          simCoin.vx = (simCoin.vx / spd) * 17.5;
-          simCoin.vy = (simCoin.vy / spd) * 17.5;
+        const maxSpd = m.maxSpeed || 17.5;
+        if (spd > maxSpd) {
+          simCoin.vx = (simCoin.vx / spd) * maxSpd;
+          simCoin.vy = (simCoin.vy / spd) * maxSpd;
         }
 
         simCoin.x += simCoin.vx / SUBSTEPS;
@@ -1187,9 +1193,6 @@
         if (m.hasLaunchChute) {
           if (!simCoin.chutePassed && simCoin.y < 185 && simCoin.x < 405) {
             simCoin.chutePassed = true;
-          }
-          if (!simCoin.chutePassed && simCoin.x > 410 && simCoin.y < 175 && simCoin.vy < 0) {
-            simCoin.vx -= 0.45 / SUBSTEPS;
           }
         }
 
@@ -1221,6 +1224,9 @@
 
           const halfT = (rail.thickness || 11) * 0.5;
           const minD = simCoin.r + halfT;
+          // 明らかに離れているレールは計算を省く（結果は変わらない）
+          if (simCoin.x + minD < Math.min(rail.x1, rail.x2) || simCoin.x - minD > Math.max(rail.x1, rail.x2) ||
+              simCoin.y + minD < Math.min(rail.y1, rail.y2) || simCoin.y - minD > Math.max(rail.y1, rail.y2)) continue;
           const hit = distToSegment(simCoin.x, simCoin.y, rail.x1, rail.y1, rail.x2, rail.y2);
 
           if (hit.dist < minD) {
@@ -1287,9 +1293,13 @@
               const overlap = (simCoin.r + 4) - hit.dist;
               simCoin.x += hit.nx * overlap;
               simCoin.y += hit.ny * overlap;
-              simCoin.vx += hit.nx * 1.4;
-              simCoin.vy += hit.ny * 1.4;
-              if (!isPreview) state.windmillAngle += 0.06;
+              simCoin.vx += hit.nx * 0.7;
+              simCoin.vy += hit.ny * 0.7;
+              // 羽の回転方向へも球を弾く
+              const rx = hit.cx - wm.x, ry = hit.cy - wm.y;
+              simCoin.vx += (ry / wm.r) * 0.35;
+              simCoin.vy -= (rx / wm.r) * 0.35;
+              if (!isPreview) state.windmillAngle -= 0.06;
             }
           }
         }
@@ -1310,7 +1320,7 @@
 
     function updatePhysics() {
       state.time += 1 / 60;
-      state.windmillAngle += 0.04;
+      state.windmillAngle -= WINDMILL_SPIN; // 反時計回り
 
       if (state.lever.snapAnim > 0) {
         state.lever.snapAnim = Math.max(0, state.lever.snapAnim - 0.12);
@@ -1804,11 +1814,11 @@
         ctx.lineWidth = 4;
         ctx.beginPath();
         if (state.coin.chutePassed) {
-          ctx.moveTo(414, 175);
-          ctx.lineTo(414, 110);
+          ctx.moveTo(414, 240);
+          ctx.lineTo(414, 142);
         } else {
-          ctx.moveTo(414, 175);
-          ctx.lineTo(432, 135);
+          ctx.moveTo(414, 240);
+          ctx.lineTo(400, 150);
         }
         ctx.stroke();
         ctx.restore();
