@@ -1,9 +1,9 @@
-// 内部テストグループにビルド8を追加し、今後のビルドも自動で配信されるようにする（冪等）。
+// 内部テストグループに指定ビルドを、Apple側の処理完了を待ってから追加する（冪等）。
 const crypto = require("crypto");
 const API = "https://api.appstoreconnect.apple.com";
 const APP = "6843137369";
 const GROUP_ID = "e6fa9003-54c9-4bc6-a8c0-bb8fb693d51d";
-const BUILD_VERSION = "9";
+const BUILD_VERSION = "10";
 function token() {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const now = Math.floor(Date.now() / 1000);
@@ -18,14 +18,18 @@ async function req(method, url, body) {
   return { s: r.status, j, t };
 }
 (async () => {
-  const b = await req("GET", "/v1/builds?filter[app]=" + APP + "&sort=-uploadedDate&limit=10");
-  const build = (b.j.data || []).find((x) => String(x.attributes.version) === BUILD_VERSION);
+  let build;
+  for (let i = 0; i < 40; i++) { // 最大20分待つ
+    const b = await req("GET", "/v1/builds?filter[app]=" + APP + "&sort=-uploadedDate&limit=10");
+    build = (b.j.data || []).find((x) => String(x.attributes.version) === BUILD_VERSION);
+    if (build && build.attributes.processingState !== "PROCESSING") break;
+    await new Promise((r) => setTimeout(r, 30000));
+  }
   if (!build) { console.log("build " + BUILD_VERSION + " not found"); process.exit(1); }
   console.log("build " + BUILD_VERSION + " id=" + build.id + " state=" + build.attributes.processingState);
-  const g = await req("PATCH", "/v1/betaGroups/" + GROUP_ID, { data: { type: "betaGroups", id: GROUP_ID, attributes: { hasAccessToAllBuilds: true } } });
-  console.log("group hasAccessToAllBuilds=true -> HTTP " + g.s + (g.s >= 300 ? " " + g.t.slice(0, 400) : ""));
   const a = await req("POST", "/v1/betaGroups/" + GROUP_ID + "/relationships/builds", { data: [{ type: "builds", id: build.id }] });
   console.log("add build -> HTTP " + a.s + (a.s >= 300 ? " " + a.t.slice(0, 400) : ""));
+  if (a.s >= 300) process.exitCode = 1;
   const gb = await req("GET", "/v1/betaGroups/" + GROUP_ID + "/builds?limit=20");
   (gb.j.data || []).forEach((x) => console.log("  in group: build " + x.attributes.version));
   console.log("DONE");
