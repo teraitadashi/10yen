@@ -200,9 +200,9 @@
           <div class="font-black text-amber-300 mb-1">② 絶妙な力加減を見極めて弾く！</div>
           <p>下部の<b>「👆 はじく！」ボタンを長押しして離す</b>（またはSpaceキー長押し）と、溜めた強さで板バネが10円玉を弾きます。</p>
           <ul class="list-disc list-inside mt-1.5 text-xs text-amber-200/90 space-y-0.5">
-            <li><b>弱すぎ（〜36%）</b>：手前のフックや段差を越えられず手前のOUT穴へ落下！</li>
-            <li><b>ベスト（45%〜78%・緑ゲージ）</b>：OUT穴を綺麗に飛び越え、次のレールへ乗って次段のレバーポケットや「あたり」へ進みます！</li>
-            <li><b>強すぎ（90%〜）</b>：勢い余って奥のOUT穴へ飛び込んでしまいます！</li>
+            <li><b>弱すぎ（〜36%）</b>：手前に2つ並んだOUT穴へ落下！</li>
+            <li><b>ねらい目（45%〜60%前後）</b>：OUT穴を綺麗に飛び越え、次のレールへ。ただし範囲の途中にも落ちる強さがあり、台やレバーごとに少しずつ違います！</li>
+            <li><b>強すぎ（70%〜）</b>：勢い余って奥のOUT穴へ飛び込んでしまいます！</li>
           </ul>
         </div>
         <div class="bg-stone-950/80 p-3 rounded-xl border border-amber-500/40">
@@ -633,6 +633,7 @@
       const midHoleR = cfg.midHoleR || 17.5;
       const baseVx = cfg.baseVx || 11.8;
       const baseVy = cfg.baseVy || -5.2;
+      const pitA = 131, pitB = gapStart - 38, pitDy = 27;
 
       rails.push({ x1: 145, y1: y0 - 58, x2: 88, y2: y0 - 44, thickness: 8, rivets: railRivets });
       for (let i = 0; i < numStages; i++) {
@@ -646,7 +647,9 @@
           rails.push({ x1: 52, y1: y + 16, x2: 94, y2: y + 16, thickness: 9, isCradle: true });
           rails.push({ x1: 94, y1: y + 16, x2: 103, y2: y + 12, thickness: 9, isCradle: true });
           levers.push({ id: i, side: 'left', x: 76, y: y, bx: 26, by: y + 14, vx: stageVx, vy: baseVy, range: 50, label: labels[i] });
-          holes.push({ x: 148, y: y + 23, r: holeR, label: 'OUT', redRing: redRings });
+          // 手前の隙間は OUT 穴を2つ並べて塞ぐ（弱い弾きで1段飛ばしになるのを防ぐ）
+          holes.push({ x: pitA, y: y + pitDy, r: holeR, label: 'OUT', redRing: redRings });
+          holes.push({ x: pitB, y: y + pitDy, r: holeR, label: 'OUT', redRing: redRings });
           holes.push({ x: 430, y: y + 6,  r: holeR, label: 'OUT', redRing: redRings });
 
           if (cfg.midGapStages && cfg.midGapStages.includes(i)) {
@@ -660,7 +663,8 @@
           rails.push({ x1: 468, y1: y + 16, x2: 426, y2: y + 16, thickness: 9, isCradle: true });
           rails.push({ x1: 426, y1: y + 16, x2: 417, y2: y + 12, thickness: 9, isCradle: true });
           levers.push({ id: i, side: 'right', x: 444, y: y, bx: 494, by: y + 14, vx: -stageVx, vy: baseVy, range: 50, label: labels[i] });
-          holes.push({ x: 372, y: y + 23, r: holeR, label: 'OUT', redRing: redRings });
+          holes.push({ x: 520 - pitA, y: y + pitDy, r: holeR, label: 'OUT', redRing: redRings });
+          holes.push({ x: 520 - pitB, y: y + pitDy, r: holeR, label: 'OUT', redRing: redRings });
           holes.push({ x: 90,  y: y + 6,  r: holeR, label: 'OUT', redRing: redRings });
 
           if (cfg.midGapStages && cfg.midGapStages.includes(i)) {
@@ -685,17 +689,17 @@
     const _shinkansenLayout = buildRelayLayout(
       140, 82, 6, ['①東京', '②名古屋', '③京都', '④新大阪', '⑤姫路', '⑥広島'],
       true, false, 2, '博多ゴール',
-      { gapStart: 204, holeR: 21.5, baseVx: 12.2, baseVy: -4.4, stageMults: [1.05, 1.38, 1.05, 1.36, 1.05, 1.34], midGapStages: [1, 3] }
+      { gapStart: 224, holeR: 24, midHoleR: 18, baseVx: 12.2, baseVy: -4.4, stageMults: [1.7, 1.6, 1.6, 1.6, 1.6, 1.6], midGapStages: [1, 3] }
     );
     const _hopstepLayout = buildRelayLayout(
       142, 114, 4, ['①HOP', '②STEP', '③JUMP', '④GOALへ'],
       false, true, 3, 'GOAL!!',
-      { gapStart: 216, holeR: 23.5, midHoleR: 19.5, baseVx: 12.3, baseVy: -4.2, stageMults: [1.00, 1.62, 1.02, 1.60], midGapStages: [0, 1, 2, 3] }
+      { gapStart: 236, holeR: 24, midHoleR: 19.5, baseVx: 12.3, baseVy: -4.2, stageMults: [1.65, 1.65, 1.65, 1.65], midGapStages: [0, 1, 2, 3] }
     );
     const _worldtourLayout = buildRelayLayout(
       140, 82, 6, ['①出発', '②ハワイ', '③ローマ', '④パリ', '⑤マニラ', '⑥ホンコン'],
       true, false, 3, '世界一周達成',
-      { gapStart: 218, holeR: 23.5, midHoleR: 20, baseVx: 12.3, baseVy: -4.2, stageMults: [1.62, 1.00, 1.60, 1.02, 1.62, 1.02], midGapStages: [0, 1, 2, 3, 4] }
+      { gapStart: 216, holeR: 21.5, midHoleR: 17, baseVx: 12.3, baseVy: -4.2, stageMults: [1.4, 1.4, 1.4, 1.4, 1.4, 1.4], midGapStages: [0, 1, 2, 3, 4] }
     );
 
     const MACHINES = {
@@ -785,9 +789,9 @@
           { x: 234, y: 330, r: 16, label: 'OUT' }
         ],
         goals: [
-          { x: 325, y: 275, r: 16.5, label: '①あたり', tickets: 2 },
-          { x: 145, y: 275, r: 16.5, label: '②あたり', tickets: 2 },
-          { x: 234, y: 410, r: 17, label: '③あたり', tickets: 3 }
+          { x: 325, y: 275, r: 15, catchR: 15.5, label: '①あたり', tickets: 2 },
+          { x: 145, y: 275, r: 15, catchR: 15.5, label: '②あたり', tickets: 2 },
+          { x: 234, y: 410, r: 15, catchR: 16, label: '③あたり', tickets: 3 }
         ],
         windmill: { x: 325, y: 192, r: 32 },
         stations: [
@@ -842,12 +846,14 @@
           { x: 78,  y: 345, r: 17, label: 'はずれ' },
           { x: 390, y: 345, r: 17, label: 'はずれ' },
           { x: 234, y: 328, r: 16, label: 'はずれ' },
+          { x: 96,  y: 470, r: 17, label: 'はずれ' },
+          { x: 372, y: 470, r: 17, label: 'はずれ' },
           { x: 234, y: 608, r: 31, label: 'OUT' }
         ],
         goals: [
-          { x: 135, y: 390, r: 16.5, label: '3倍あたり', tickets: 3 },
-          { x: 335, y: 390, r: 16.5, label: '3倍あたり', tickets: 3 },
-          { x: 234, y: 415, r: 17, label: '中央あたり', tickets: 2 }
+          { x: 135, y: 390, r: 13, catchR: 12, label: '3倍あたり', tickets: 3 },
+          { x: 335, y: 390, r: 13, catchR: 12, label: '3倍あたり', tickets: 3 },
+          { x: 234, y: 415, r: 13, catchR: 12, label: '中央あたり', tickets: 2 }
         ],
         stations: [
           { name: 'ピンポンパン', x: 235, y: 112 },
@@ -857,7 +863,8 @@
           { x: 145, y: 168 }, { x: 205, y: 160 }, { x: 265, y: 160 }, { x: 325, y: 168 },
           { x: 175, y: 198 }, { x: 235, y: 198 }, { x: 295, y: 198 },
           { x: 125, y: 280 }, { x: 180, y: 272 }, { x: 235, y: 280 }, { x: 290, y: 272 }, { x: 345, y: 280 },
-          { x: 150, y: 352 }, { x: 320, y: 352 }
+          { x: 150, y: 352 }, { x: 320, y: 352 },
+          { x: 165, y: 395 }, { x: 305, y: 395 }
         ]
       },
 
@@ -1127,7 +1134,7 @@
 
         spawnParticles(targetLv.x, targetLv.y, '#fde047', 12);
         const pct = Math.round(pullAmount * 100);
-        const isSweet = pct >= 45 && pct <= 78;
+        const isSweet = pct >= 42 && pct <= 62;
         addFloatingText(
           targetLv.x,
           targetLv.y - 22,
@@ -1413,7 +1420,8 @@
               state.tulipStates[tIdx] = true;
               state.tulipOpenAt[tIdx] = state.time;
               c.vy = -5.5;
-              c.vx = (Math.random() - 0.5) * 4.5;
+              // 真上に跳ねて同じチューリップへ戻るのを防ぐため、必ず左右どちらかへ散らす
+              c.vx = (Math.random() < 0.5 ? -1 : 1) * (1.3 + Math.random() * 1.5);
               addFloatingText(tl.x, tl.y - 18, '🌷チューリップ開放！', '#a3e635');
             }
           }
@@ -1425,7 +1433,7 @@
         for (let gIdx = 0; gIdx < m.goals.length; gIdx++) {
           const g = m.goals[gIdx];
           const d = Math.hypot(c.x - g.x, c.y - g.y);
-          if (d < g.r + 5) {
+          if (d < (g.catchR || g.r + 5)) {
             triggerWin(g, `🎉 ${g.label} 達成！！`);
             return;
           }
