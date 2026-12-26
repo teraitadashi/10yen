@@ -45,10 +45,13 @@ const rel = (type, id) => ({ data: { type, id } });
     let cur = null;
     try { cur = (await req("GET", "/v1/apps/" + APP + "/appAvailabilityV2")).data; } catch (e) { if (!e.message.includes("HTTP 404")) throw e; }
     if (!cur) {
+      // 全地域を列挙し、日本だけ available=true にする
+      const all = (await req("GET", "/v1/territories?limit=200")).data.map((x) => x.id);
+      if (!all.includes("JPN")) throw new Error("JPN not listed");
       await req("POST", "/v2/appAvailabilities", {
         data: { type: "appAvailabilities", attributes: { availableInNewTerritories: false },
-          relationships: { app: rel("apps", APP), territoryAvailabilities: { data: [{ type: "territoryAvailabilities", id: "${jpn}" }] } } },
-        included: [{ type: "territoryAvailabilities", id: "${jpn}", attributes: { available: true }, relationships: { territory: rel("territories", "JPN") } }],
+          relationships: { app: rel("apps", APP), territoryAvailabilities: { data: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}" })) } } },
+        included: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}", attributes: { available: t === "JPN" }, relationships: { territory: rel("territories", t) } })),
       });
       cur = (await req("GET", "/v1/apps/" + APP + "/appAvailabilityV2")).data;
     }
