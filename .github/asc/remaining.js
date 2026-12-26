@@ -122,6 +122,12 @@ const rel = (type, id) => ({ data: { type, id } });
     throw last;
   });
 
+  await step("shots verify", async () => {
+    const set = (await req("GET", "/v1/appStoreVersionLocalizations/" + loc.id + "/appScreenshotSets")).data.find((x) => x.attributes.screenshotDisplayType === "APP_IPHONE_67");
+    const want = ["01_game.png", "02_howto.png", "03_empty.png"].map((f) => crypto.createHash("md5").update(fs.readFileSync(".github/asc/screens/" + f)).digest("hex").slice(0, 8));
+    return "want=" + want + " have=" + (await req("GET", "/v1/appScreenshotSets/" + set.id + "/appScreenshots")).data.map((x) => (x.attributes.sourceFileChecksum || "?").slice(0, 8));
+  });
+
   // 5) 提出前チェック（読み取りのみ）
   await step("check localization", async () => { const a = loc.attributes; return "desc=" + (a.description || "").length + " keywords=" + (a.keywords || "").length + " support=" + a.supportUrl; });
   await step("check version", async () => { const a = ver.attributes; return "copyright=" + a.copyright + " release=" + a.releaseType; });
