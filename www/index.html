@@ -710,7 +710,7 @@
     const _worldtourLayout = buildRelayLayout(
       140, 82, 6, ['①出発', '②ハワイ', '③ローマ', '④パリ', '⑤マニラ', '⑥ホンコン'],
       true, false, 3, '世界一周達成',
-      { gapStart: 216, holeR: 21.5, midHoleR: 17, baseVx: 12.3, baseVy: -4.2, stageMults: [1.4, 1.4, 1.4, 1.4, 1.4, 1.4], midGapStages: [0, 1, 2, 3, 4] }
+      { gapStart: 220, holeR: 22, midHoleR: 16, baseVx: 12.3, baseVy: -4.2, stageMults: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6], midGapStages: [0, 2, 4] }
     );
 
     const MACHINES = {
@@ -1523,7 +1523,7 @@
       BOARD_IMAGES[key] = img;
     });
 
-    function drawCabinetArtwork(m) {
+    function drawCabinetArtwork(ctx, m) {
       const img = BOARD_IMAGES[m.id];
       const pw = PF_RIGHT - PF_LEFT;
       const ph = PF_BOTTOM - PF_TOP;
@@ -1544,10 +1544,26 @@
     /********************************************************************
      * Full Cabinet, Playfield, & Lower Control Deck Renderer
      ********************************************************************/
-    function render() {
-      const m = MACHINES[state.machineId];
-      ctx.clearRect(0, 0, VW, VH);
+    // 筐体・盤面の絵・駅名は動かないので、一度描いたものを使い回す
+    const cabinetCache = { key: '', canvas: document.createElement('canvas') };
+    function drawStaticCabinet(m) {
+      const img = BOARD_IMAGES[m.id];
+      const ready = !!(img && img.complete && img.naturalWidth > 0);
+      const fontsReady = !document.fonts || document.fonts.status === 'loaded';
+      const key = [m.id, canvas.width, ready, fontsReady].join('|');
+      const cc = cabinetCache.canvas;
+      if (cabinetCache.key !== key) {
+        cc.width = canvas.width;
+        cc.height = canvas.height;
+        const g = cc.getContext('2d');
+        g.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0);
+        paintStaticCabinet(g, m);
+        cabinetCache.key = key;
+      }
+      ctx.drawImage(cc, 0, 0, VW, VH);
+    }
 
+    function paintStaticCabinet(ctx, m) {
       ctx.fillStyle = m.frameColor;
       ctx.fillRect(0, 0, VW, VH);
 
@@ -1599,7 +1615,7 @@
       ctx.stroke();
       ctx.clip();
 
-      drawCabinetArtwork(m);
+      drawCabinetArtwork(ctx, m);
 
       // Station Nameplates
       if (m.stations) {
@@ -1621,6 +1637,19 @@
           ctx.restore();
         });
       }
+
+      ctx.restore();
+    }
+
+    function render() {
+      const m = MACHINES[state.machineId];
+      ctx.clearRect(0, 0, VW, VH);
+      drawStaticCabinet(m);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(PF_LEFT, PF_TOP, PF_RIGHT - PF_LEFT, PF_BOTTOM - PF_TOP, 8);
+      ctx.clip();
 
       // Lever Waiting Pocket Cradles
       m.levers.forEach((lv, idx) => {
@@ -2368,9 +2397,19 @@
         showEmptyModal();
       }
     }
-    function gameLoop() {
+    // 物理は常に毎秒60回進める。描画が重い台や省電力モードでも球の速さが変わらない
+    const STEP_MS = 1000 / 60;
+    let lastFrameMs = 0, stepAcc = 0;
+    function gameLoop(now) {
       checkEmpty();
-      updatePhysics();
+      // 休止からの復帰などで大きく空いたときは、まとめて進めない
+      stepAcc += lastFrameMs ? Math.min(now - lastFrameMs, 100) : STEP_MS;
+      lastFrameMs = now;
+      // 60Hz画面のわずかな揺らぎで 0回/2回 と交互にならないよう、少し余裕を持たせる
+      while (stepAcc >= STEP_MS - 2) {
+        updatePhysics();
+        stepAcc -= STEP_MS;
+      }
       render();
       animFrameId = requestAnimationFrame(gameLoop);
     }
