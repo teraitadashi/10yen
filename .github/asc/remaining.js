@@ -112,6 +112,16 @@ const rel = (type, id) => ({ data: { type, id } });
     return (await list()).map((x) => x.attributes.fileName + ":" + state(x)).join(" ") + " match=" + ((await list()).map((x) => x.id).join() === keep.join());
   });
 
+  // 年齢制限の新しい質問: このアプリには位置情報の共有・出会い・SNS機能がない
+  for (const k of ["sharedLocation", "datingAndRelationships", "socialMediaAgeRestricted"]) await step("age " + k, async () => {
+    const info = (await req("GET", "/v1/apps/" + APP + "/appInfos")).data[0];
+    const age = (await req("GET", "/v1/appInfos/" + info.id + "/ageRatingDeclaration")).data;
+    if (age.attributes[k] !== null) return "already " + age.attributes[k];
+    let last;
+    for (const v of [false, "NONE"]) { try { await req("PATCH", "/v1/ageRatingDeclarations/" + age.id, { data: { type: "ageRatingDeclarations", id: age.id, attributes: { [k]: v } } }); return "set " + v; } catch (e) { last = e; } }
+    throw last;
+  });
+
   // 5) 提出前チェック（読み取りのみ）
   await step("check localization", async () => { const a = loc.attributes; return "desc=" + (a.description || "").length + " keywords=" + (a.keywords || "").length + " support=" + a.supportUrl; });
   await step("check version", async () => { const a = ver.attributes; return "copyright=" + a.copyright + " release=" + a.releaseType; });
