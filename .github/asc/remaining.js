@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const APP = "6843137369";
 const IAP = "6843137729";
-const BUILD_VERSION = "13";
+const BUILD_VERSION = "14";
 const VERSION = "1.0";
 const API = "https://api.appstoreconnect.apple.com";
 
