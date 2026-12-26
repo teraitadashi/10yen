@@ -3,8 +3,8 @@
   var cap = window.Capacitor;
   if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
   var P = cap.Plugins || {};
-  // 本番では AdMob の広告ユニットIDに置き換える（下はGoogle公式テストID）
-  var REWARD_AD_UNIT_ID = 'ca-app-pub-3940256099942544/1712485313';
+  // AdMob の本番用リワード広告ユニット「50円補充」
+  var REWARD_AD_UNIT_ID = 'ca-app-pub-5413494138817739/2692821214';
   var PRODUCT_ID = 'jp.teraitadashi.dagashiya10yen.yen1000';
   var AdMob = P.AdMob;
   var NP = P.NativePurchases;
