@@ -5,7 +5,7 @@ const APP = "6843137369";
 const VERSION = "1.0";
 const API = "https://api.appstoreconnect.apple.com";
 // 前回このスクリプトで書き込んだ内容の sha256。これ以外の内容は上書きしない
-const OLD_SHA = "5ca00854aa493307283680871b90ff3698a2ca1beeb93f2e1fc1f119894bf4a6";
+const OLD_SHA = "7fe5742e293b885b8269e7b02cd671846aaac2ec4aa55ac149c6e4d782ef0385";
 const NOTES = fs.readFileSync(".github/asc/review_notes.txt", "utf8").trim();
 
 function token() {

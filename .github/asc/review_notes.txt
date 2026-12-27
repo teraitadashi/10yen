@@ -3,7 +3,7 @@ Hello App Review Team,
 Thank you for your message. Here is the requested information.
 
 1. Screen recording
-A screen recording captured on a physical iPhone is attached to our reply to App Review in App Store Connect. It starts with launching the app and shows the typical user flow, including the In-App Purchase. The app has no account registration, login, or user-generated content.
+A screen recording captured on a physical iPhone is attached to this App Review Information section (10yen-review.mp4). It starts with launching the app and shows the typical user flow, including the In-App Purchase. The app has no account registration, login, or user-generated content.
 
 2. Purpose and target audience
 This is a casual, single-player game that recreates the feel of the coin-flicking games once found in Japanese candy shops (dagashiya) in the Showa era. It is for people who feel nostalgic for these games and for anyone who enjoys simple skill-based games. These games are now hard to find, and the app lets users enjoy a similar experience in short sessions on iPhone.
