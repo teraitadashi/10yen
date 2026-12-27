@@ -727,6 +727,7 @@
         railColor: '#f1f5f9',
         railStroke: '#64748b',
         ..._shinkansenLayout,
+        hardHoleScale: 1.033, // 辛口の穴の大きさ。共通の1.12では1段目がどの強さでも越えられない
         stations: [
           { name: '東京', x: 78, y: 92 },
           { name: '新横浜', x: 260, y: 138 },
@@ -1456,7 +1457,7 @@
       }
 
       // Check Black OUT Pitfall Holes
-      const diffScale = state.difficulty === 'easy' ? 0.76 : (state.difficulty === 'hard' ? 1.12 : 0.94);
+      const diffScale = state.difficulty === 'easy' ? 0.76 : (state.difficulty === 'hard' ? (m.hardHoleScale || 1.12) : 0.94);
       for (let hIdx = 0; hIdx < m.holes.length; hIdx++) {
         const h = m.holes[hIdx];
 
