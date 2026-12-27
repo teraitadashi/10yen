@@ -1,0 +1,37 @@
+Hello App Review Team,
+
+Thank you for your message. Here is the requested information.
+
+1. Screen recording
+A screen recording captured on a physical iPhone is attached to our reply to App Review in App Store Connect. It starts with launching the app and shows the typical user flow, including the In-App Purchase. The app has no account registration, login, or user-generated content.
+
+2. Purpose and target audience
+This is a casual, single-player game that recreates the feel of the coin-flicking games once found in Japanese candy shops (dagashiya) in the Showa era. It is for people who feel nostalgic for these games and for anyone who enjoys simple skill-based games. These games are now hard to find, and the app lets users enjoy a similar experience in short sessions on iPhone.
+
+3. How to use the app
+No login, setup, or sample files are required.
+- Choose one of the five boards from the tabs at the top.
+- Tap "10円投入" (Insert 10 yen) to insert a virtual coin.
+- When the coin stops at the lever, press and hold "はじく！" (Flick), then release it. The holding time controls the strength.
+- Avoid the OUT holes and carry the coin to the goal. A goal gives 50 virtual yen.
+- "遊び方" (How to Play) shows the rules. "設定" (Settings) has difficulty options.
+The user starts with 100 virtual yen, and each play costs 10. If the balance is 100 or less, it is restored to 100 after 12 hours.
+
+4. External services
+- Google AdMob: optional rewarded ads. Watching an ad gives 50 virtual yen.
+- Apple In-App Purchase (StoreKit): payment processing.
+The app uses no AI services, authentication services, or external data providers. Game progress is stored only on the device.
+
+5. Regional differences
+The app is available only in Japan and only in Japanese. There are no regional differences in features or content.
+
+6. Regulated industry / third-party material
+The app does not operate in a highly regulated industry. It is not a gambling app: all "yen" in the game is virtual, has no real-world value, and cannot be cashed out, transferred, or exchanged for prizes. The illustrations were created for this app, and it does not use any third-party logos or licensed characters.
+
+7. In-App Purchase
+There is one consumable product, "Yen1000 Pack" (jp.teraitadashi.dagashiya10yen.yen1000), priced at 100 JPY. It adds 1,000 virtual yen, which can only be used to play in this app. To buy it, tap "1000円を購入" at the bottom right of the main screen. The purchase is optional, and the game can be played for free.
+
+Please let us know if you need anything else.
+
+Best regards,
+Tadashi Terai
