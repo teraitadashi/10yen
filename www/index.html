@@ -702,10 +702,11 @@
       true, false, 2, '博多ゴール',
       { gapStart: 224, holeR: 24, midHoleR: 18, baseVx: 12.2, baseVy: -4.4, stageMults: [1.7, 1.6, 1.6, 1.6, 1.6, 1.6], midGapStages: [1, 3] }
     );
+    // 4段しかないので、通る強さを段ごとに少しずらし（54%前後はどの段も通る）、強弾き(70%以上)では抜けられないようにしている
     const _hopstepLayout = buildRelayLayout(
       142, 114, 4, ['①HOP', '②STEP', '③JUMP', '④GOALへ'],
       false, true, 3, 'GOAL!!',
-      { gapStart: 236, holeR: 24, midHoleR: 19.5, baseVx: 12.3, baseVy: -4.2, stageMults: [1.65, 1.65, 1.65, 1.65], midGapStages: [0, 1, 2, 3] }
+      { gapStart: 246, holeR: 25, midHoleR: 19.5, baseVx: 12.3, baseVy: -4.2, stageMults: [1.69, 1.6, 1.78, 1.6], midGapStages: [0, 1, 2, 3] }
     );
     const _worldtourLayout = buildRelayLayout(
       140, 82, 6, ['①出発', '②ハワイ', '③ローマ', '④パリ', '⑤マニラ', '⑥ホンコン'],
@@ -754,6 +755,7 @@
         railColor: '#facc15',
         railStroke: '#a16207',
         ..._hopstepLayout,
+        settleInPocket: true,
         stations: [
           { name: 'スタート ゆっくり', x: 210, y: 95 },
           { name: 'HOP!', x: 265, y: 162 },
@@ -1401,6 +1403,9 @@
         }
         if (nearIdx === -1) {
           c.inPocketIndex = -1;
+        } else if (m.settleInPocket && Math.abs(c.vx) < 1.5 && Math.abs(c.vy) < 1) {
+          // 遅くなった球をレバーの前へ静かに寄せて止める（止まる位置のばらつきで結果が変わったり、待つ間に穴へ落ちるのを防ぐ）
+          c.vx += ((m.levers[nearIdx].x - c.x) * 0.08 - c.vx) * 0.25;
         }
       }
 
