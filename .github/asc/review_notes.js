@@ -4,7 +4,8 @@ const fs = require("fs");
 const APP = "6843137369";
 const VERSION = "1.0";
 const API = "https://api.appstoreconnect.apple.com";
-const OLD = "ゲーム内の所持金は端末に保存されます。アカウントやログインは不要です。";
+// 前回このスクリプトで書き込んだ内容の sha256。これ以外の内容は上書きしない
+const OLD_SHA = "5ca00854aa493307283680871b90ff3698a2ca1beeb93f2e1fc1f119894bf4a6";
 const NOTES = fs.readFileSync(".github/asc/review_notes.txt", "utf8").trim();
 
 function token() {
@@ -34,7 +35,7 @@ const norm = (s) => (s || "").replace(/\r\n/g, "\n").trim();
   const cur = norm(rd.attributes.notes);
   if (cur === NOTES) { console.log("OK already up to date bytes=" + bytes); return; }
   // 想定外の内容（手入力など）は上書きしない
-  if (cur && cur !== OLD) throw new Error("unexpected existing notes, length=" + cur.length + "; not overwritten");
+  if (cur && crypto.createHash("sha256").update(cur).digest("hex") !== OLD_SHA) throw new Error("unexpected existing notes, length=" + cur.length + "; not overwritten");
   await req("PATCH", "/v1/appStoreReviewDetails/" + rd.id, { data: { type: "appStoreReviewDetails", id: rd.id, attributes: { notes: NOTES } } });
   const after = norm((await req("GET", path)).data.attributes.notes);
   if (after !== NOTES) throw new Error("readback mismatch");

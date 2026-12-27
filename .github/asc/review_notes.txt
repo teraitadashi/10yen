@@ -18,7 +18,7 @@ No login, setup, or sample files are required.
 The user starts with 100 virtual yen, and each play costs 10. If the balance is 100 or less, it is restored to 100 after 12 hours.
 
 4. External services
-- Google AdMob: optional rewarded ads. Watching an ad gives 50 virtual yen.
+- Google AdMob: optional rewarded ads. Watching an ad gives 50 virtual yen. Google does not serve ads to iOS apps until they are listed on the App Store, so the "広告を見て 50円" button may currently show a "No ad to show" message. This is expected before release, and the rest of the game works without ads.
 - Apple In-App Purchase (StoreKit): payment processing.
 The app uses no AI services, authentication services, or external data providers. Game progress is stored only on the device.
 
